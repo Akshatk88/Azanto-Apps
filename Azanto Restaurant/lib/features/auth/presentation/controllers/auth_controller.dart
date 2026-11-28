@@ -155,6 +155,22 @@ class AuthController extends Notifier<AuthState> {
       rethrow;
     }
 
+    // A restaurant that exists but is not approved gets a 200 with
+    // `pendingApproval: true` (no tokens). It used to fall through to the token
+    // check below and fail as "Unexpected response" — after the server had
+    // already used up the OTP, so the next try said "OTP not found".
+    if (result['pendingApproval'] == true) {
+      final message = result['message']?.toString() ?? '';
+      if (result['isRejected'] == true) {
+        state = AuthRejected(message.isNotEmpty ? message : _rejectedDefaultMessage);
+      } else {
+        state = AuthPendingApproval(
+          message.isNotEmpty ? message : _pendingApprovalDefaultMessage,
+        );
+      }
+      return;
+    }
+
     if (result['needsRegistration'] == true) {
       final verifiedPhone = result['phone']?.toString();
       state = AuthNeedsRegistration(

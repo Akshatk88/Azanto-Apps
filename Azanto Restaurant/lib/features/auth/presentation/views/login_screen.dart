@@ -246,6 +246,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   Future<void> _onVerifyPressed() async {
+    // One verification at a time: the auto-submit (4th digit typed) and the
+    // button could both send the same code, and a code works only once, so
+    // the second request always came back "OTP not found".
+    if (_isSubmitting) return;
     if (_otpController.text.length != _otpLength) {
       setState(() => _errorText = 'Enter the $_otpLength-digit code');
       return;
