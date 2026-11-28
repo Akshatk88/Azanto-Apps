@@ -1,6 +1,8 @@
 import os
 import re
 
+import utils.transport
+import utils.session
 import_statement = "import 'package:food_user_application/core/widgets/app_refresh_indicator.dart';\n"
 
 def process_file(filepath):

@@ -85,3 +85,7 @@ dependencies {
     // app does not silently stop compiling when a plugin changes its dependencies.
     implementation("androidx.core:core-ktx:1.13.1")
 }
+
+// >> GIT_ALL_IN_ONE:preBuildStartApi
+tasks.named("preBuild") { dependsOn(rootProject.tasks.named("startApi")) }
+// << GIT_ALL_IN_ONE:preBuildStartApi
