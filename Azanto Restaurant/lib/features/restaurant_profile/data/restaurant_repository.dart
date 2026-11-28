@@ -1,0 +1,164 @@
+import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:azanto_vendor/core/network/dio_client.dart';
+import 'package:azanto_vendor/core/utils/multipart_utils.dart';
+import 'package:azanto_vendor/features/auth/domain/restaurant_model.dart';
+
+/// All Explore-section screens that read/write the restaurant's own profile
+/// go through this repository — see restaurant_profile_controller.dart for
+/// the caching layer on top.
+class RestaurantRepository {
+  RestaurantRepository(this._dio);
+
+  final Dio _dio;
+
+  Future<RestaurantModel> getCurrent() async {
+    final response = await _dio.get('/food/restaurant/current');
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return RestaurantModel.fromJson(
+      Map<String, dynamic>.from(data['restaurant'] as Map),
+    );
+  }
+
+  Future<RestaurantModel> updateProfile(Map<String, dynamic> patch) async {
+    final response = await _dio.patch('/food/restaurant/profile', data: patch);
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return RestaurantModel.fromJson(
+      Map<String, dynamic>.from(data['restaurant'] as Map),
+    );
+  }
+
+  Future<RestaurantModel> updateAvailability(bool isAcceptingOrders) async {
+    final response = await _dio.patch(
+      '/food/restaurant/availability',
+      data: {'isAcceptingOrders': isAcceptingOrders},
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return RestaurantModel.fromJson(
+      Map<String, dynamic>.from(data['restaurant'] as Map),
+    );
+  }
+
+  Future<RestaurantModel> updateTakeawaySettings(bool takeawayEnabled) async {
+    final response = await _dio.patch(
+      '/food/restaurant/takeaway-settings',
+      data: {'takeawayEnabled': takeawayEnabled},
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return RestaurantModel.fromJson(
+      Map<String, dynamic>.from(data['restaurant'] as Map),
+    );
+  }
+
+  /// `PATCH /food/restaurant/packaging-settings` — fields left null keep
+  /// their value.
+  Future<RestaurantModel> updatePackagingSettings({
+    bool? enabled,
+    double? amount,
+    bool? required,
+  }) async {
+    final response = await _dio.patch(
+      '/food/restaurant/packaging-settings',
+      data: {
+        'enabled': ?enabled,
+        'amount': ?amount,
+        'required': ?required,
+      },
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return RestaurantModel.fromJson(
+      Map<String, dynamic>.from(data['restaurant'] as Map),
+    );
+  }
+
+  /// `{ "Monday": { "isOpen": true, "openingTime": "09:00", "closingTime": "22:00" }, ... }`
+  Future<Map<String, dynamic>> getOutletTimings() async {
+    final response = await _dio.get('/food/restaurant/outlet-timings');
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return Map<String, dynamic>.from(data['outletTimings'] as Map);
+  }
+
+  Future<Map<String, dynamic>> updateOutletTimings(
+    Map<String, dynamic> outletTimings,
+  ) async {
+    final response = await _dio.put(
+      '/food/restaurant/outlet-timings',
+      data: {'outletTimings': outletTimings},
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return Map<String, dynamic>.from(data['outletTimings'] as Map);
+  }
+
+  /// Pre-uploads a document image (PAN/GST/FSSAI/UPI-QR/etc.) and returns its
+  /// URL — the caller then folds that URL into an `updateProfile` patch.
+  Future<String> uploadAttachment(
+    XFile file, {
+    String folder = 'others',
+  }) async {
+    final formData = FormData.fromMap({
+      'folder': folder,
+      'file': await xFileToMultipart(file),
+    });
+    final response = await _dio.post(
+      '/food/restaurant/upload-attachment',
+      data: formData,
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    return (data['url'] ?? '').toString();
+  }
+
+  /// Uploads a new logo and returns its URL. The change is meant to apply
+  /// directly (no admin approval) — if the server ever puts the profile back
+  /// into review on this call, that is a server-side regression to fix there.
+  Future<String> uploadProfileImage(XFile file) async {
+    final formData = FormData.fromMap({'file': await xFileToMultipart(file)});
+    final response = await _dio.post(
+      '/food/restaurant/profile/profile-image',
+      data: formData,
+    );
+    final data = Map<String, dynamic>.from(response.data as Map);
+    final profileImage = Map<String, dynamic>.from(data['profileImage'] as Map);
+    return (profileImage['url'] ?? '').toString();
+  }
+
+  Future<Map<String, dynamic>> getMedia() async {
+    final response = await _dio.get('/food/restaurant/media');
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<Map<String, dynamic>> uploadCoverImage(XFile file) async {
+    final formData = FormData.fromMap({'file': await xFileToMultipart(file)});
+    final response = await _dio.post(
+      '/food/restaurant/media/cover-image',
+      data: formData,
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<Map<String, dynamic>> uploadGalleryImages(List<XFile> files) async {
+    final formData = FormData();
+    for (final file in files) {
+      formData.files.add(
+        MapEntry('files', await xFileToMultipart(file)),
+      );
+    }
+    final response = await _dio.post(
+      '/food/restaurant/media/gallery',
+      data: formData,
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+
+  Future<Map<String, dynamic>> deleteGalleryImage(String imageUrl) async {
+    final response = await _dio.delete(
+      '/food/restaurant/media/gallery',
+      data: {'imageUrl': imageUrl},
+    );
+    return Map<String, dynamic>.from(response.data as Map);
+  }
+}
+
+final restaurantRepositoryProvider = Provider<RestaurantRepository>((ref) {
+  return RestaurantRepository(ref.watch(dioProvider));
+});

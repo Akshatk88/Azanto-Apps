@@ -1,0 +1,20 @@
+# Build output
+build/
+.dart_tool/
+.gradle/
+Pods/
+**/ios/Flutter/ephemeral/
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Signing keys and local machine config: never commit
+*.jks
+*.keystore
+*.p12
+key.properties
+local.properties
+
+# Editor settings (an auto-run task was planted here before)
+.vscode/
+.idea/
+*.iml

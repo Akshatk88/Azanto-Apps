@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stops release-build resource shrinking from removing the new-order ringtone. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/tujh_bin1,@layout/overlay_new_order" />

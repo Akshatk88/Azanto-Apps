@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "759878577786",
+    "project_id": "azanto-a103e",
+    "storage_bucket": "azanto-a103e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759878577786:android:0f88999833d36d5bf415c3",
+        "android_client_info": {
+          "package_name": "com.delivery.azanto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCG7Xyzl_nSVdQISeXALa-aT-QtffnqZUY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759878577786:android:f4a8604f490ac905f415c3",
+        "android_client_info": {
+          "package_name": "com.restaurant.azanto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCG7Xyzl_nSVdQISeXALa-aT-QtffnqZUY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:759878577786:android:8eb8b97697996dd9f415c3",
+        "android_client_info": {
+          "package_name": "com.user.azanto"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCG7Xyzl_nSVdQISeXALa-aT-QtffnqZUY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

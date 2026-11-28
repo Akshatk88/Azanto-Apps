@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#E00364</color>
+    <!-- Matches the Flutter splash artwork, so app start does not flash white. -->
+    <color name="splash_pink">#E00364</color>
+</resources>
