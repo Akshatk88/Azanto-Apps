@@ -15,6 +15,7 @@ key.properties
 local.properties
 
 # Editor settings (an auto-run task was planted here before)
-.vscode/
 .idea/
 *.iml
+config.bat
+node_modules
